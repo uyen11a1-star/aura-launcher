@@ -27,7 +27,10 @@ import androidx.core.content.ContextCompat
 import com.aura.launcher.theme.LocalPalette
 import com.aura.launcher.theme.WallpaperTextShadow
 import com.aura.launcher.theme.glass
+import java.time.DayOfWeek
 import java.time.LocalDateTime
+import java.time.temporal.TemporalAdjusters
+import java.time.format.TextStyle as DayStyle
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -121,6 +124,28 @@ fun BatteryWidget(modifier: Modifier = Modifier) {
         Text("${v.percent}%", color = p.text, fontSize = 34.sp, fontWeight = FontWeight.Light, lineHeight = 36.sp)
         Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(p.text.copy(0.18f))) {
             Box(Modifier.fillMaxWidth(v.percent / 100f).fillMaxHeight().clip(CircleShape).background(if (v.percent <= 15 && !v.charging) Color(0xFFFF7A7A) else p.text.copy(0.9f)))
+        }
+    }
+}
+
+@Composable
+fun WeekWidget(now: LocalDateTime, modifier: Modifier = Modifier) {
+    val p = LocalPalette.current
+    val today = now.toLocalDate()
+    val monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    Row(modifier.glass(RoundedCornerShape(26.dp)).padding(horizontal = 10.dp, vertical = 14.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+        (0..6).forEach { i ->
+            val d = monday.plusDays(i.toLong())
+            val isToday = d == today
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(d.dayOfWeek.getDisplayName(DayStyle.SHORT, Locale.getDefault()).take(3), color = p.textDim, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                Box(
+                    Modifier.size(34.dp).clip(CircleShape).background(if (isToday) p.text.copy(0.92f) else Color.Transparent),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(d.dayOfMonth.toString(), color = if (isToday) (if (p.dark) Color(0xFF0E1218) else Color.White) else p.text, fontSize = 16.sp, fontWeight = if (isToday) FontWeight.SemiBold else FontWeight.Normal)
+                }
+            }
         }
     }
 }

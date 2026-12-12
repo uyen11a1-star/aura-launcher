@@ -34,7 +34,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val dockKeys = s.dock ?: defaultDock.mapNotNull { p -> apps.firstOrNull { it.packageName == p }?.key }
         val dock = dockKeys.mapNotNull { byKey[it] }.take(5)   // app đã gỡ tự biến mất
         val dockSet = dock.map { it.key }.toSet()
-        val homeKeys = s.home ?: apps.filter { it.key !in dockSet }.take(12).map { it.key }
+        val homeKeys = s.home ?: apps.filter { it.key !in dockSet }.map { it.key }
         return UiState(apps, homeKeys.mapNotNull { byKey[it] }, dock, s)
     }
 

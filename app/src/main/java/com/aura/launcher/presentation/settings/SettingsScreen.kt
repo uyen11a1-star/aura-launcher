@@ -29,7 +29,7 @@ import com.aura.launcher.theme.LocalPalette
 import com.aura.launcher.theme.glass
 
 @Composable
-fun SettingsScreen(s: Settings, vm: LauncherViewModel, blurAvailable: Boolean, onClose: () -> Unit) {
+fun SettingsScreen(s: Settings, vm: LauncherViewModel, blurAvailable: Boolean, isDefault: Boolean, onSetDefault: () -> Unit, onClose: () -> Unit) {
     val p = LocalPalette.current
     val ctx = LocalContext.current
     Column(
@@ -44,6 +44,7 @@ fun SettingsScreen(s: Settings, vm: LauncherViewModel, blurAvailable: Boolean, o
             Pill("Xong", onClose)
         }
         Section {
+            LabeledRow("Launcher mặc định") { Pill(if (isDefault) "Đã đặt ✓" else "Đặt ngay", onSetDefault) }
             LabeledRow("Hình nền") { Pill("Đổi") { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SET_WALLPAPER), "Chọn hình nền")) } }
             LabeledRow("Giao diện") {
                 Chip("Tối", s.dark) { vm.put(K.dark, true) }; Chip("Sáng", !s.dark) { vm.put(K.dark, false) }

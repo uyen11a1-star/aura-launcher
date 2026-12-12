@@ -76,12 +76,13 @@ private fun AuraContent(ui: UiState, vm: LauncherViewModel, host: MainActivity) 
                     launch = { drawer = false; SystemActions.launch(ctx, it) },
                     menu = { menu = it }, drawer = { drawer = true },
                     shade = { SystemActions.expandNotifications(ctx) }, settings = { settings = true },
+                    setDefault = { host.requestDefaultHome() },
                 )
             }
 
             Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().graphicsLayer { val k = bp; scaleX = 1f - 0.05f * k; scaleY = scaleX; alpha = 1f - 0.65f * k }) {
-                    HomeScreen(ui, vm.icons, actions, vm.homeEvents)
+                    HomeScreen(ui, vm.icons, actions, vm.homeEvents, !host.defaultHome)
                 }
                 // Nếu máy không bật cross-window blur, dùng lớp phủ tối thay thế.
                 Box(Modifier.fillMaxSize().graphicsLayer { alpha = bp }.background(Color.Black.copy(if (blurOn) 0.16f else 0.5f)))
@@ -89,7 +90,7 @@ private fun AuraContent(ui: UiState, vm: LauncherViewModel, host: MainActivity) 
                 AppDrawer(drawer, ui.apps, s, vm.icons, { drawer = false }, launch, { menu = it }, { settings = true })
 
                 AnimatedVisibility(settings, enter = fadeIn(tween(ms(240, s.animation))), exit = fadeOut(tween(ms(200, s.animation)))) {
-                    SettingsScreen(s, vm, blurOn) { settings = false }
+                    SettingsScreen(s, vm, blurOn, host.defaultHome, { host.requestDefaultHome() }) { settings = false }
                 }
 
                 menu?.let { app ->
